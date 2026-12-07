@@ -20,7 +20,7 @@ const int mod = 1e9;
 const int EIN = 2, EOUT = 2, GIRTH = 3;
 const int K = 1;
 const double MIN_EDGE = 0.001;
-const std::string dir = "../../data/generated-graphs/";
+const std::string dir = "./data/generated-graphs/";
 
 int main(int argc, char* argv[]){
 	const int N_min = argc > 1 ? std::stoi(argv[1]) : 10;
