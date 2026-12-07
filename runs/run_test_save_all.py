@@ -9,13 +9,19 @@ from functools import reduce
 from src.model import HybridModel
 
 PATH_DATA = Path("./data/generated-graphs/")
-PATH_REPORTS = Path("./reports")
-PATH_ERROR_REPORTS = Path("./error_reports")
-PATH_LOG = Path("./log")
+
+ARTIFACTS = Path("./artifacts")
+OUTPUT_FOLDER = [ "reports", "errors", "logs"]
+OUTPUT_PATH = { folder : ARTIFACTS / folder for folder in OUTPUT_FOLDER }
+
 EPS = 1e-4
 
-seed = 9999
-
+def create_out_folders():
+    if not ARTIFACTS.is_dir():
+        ARTIFACTS.mkdir()
+    for _, path in OUTPUT_PATH.items():
+        if not path.is_dir():
+            path.mkdir()
 def main():
     parser = argparse.ArgumentParser(
         description="Hybrid DeGroot opinion-network testing"
@@ -36,11 +42,15 @@ def main():
     if not directory.is_dir():
         parser.error(f"Directory not found: {directory}")
 
+    create_out_folders()
+    
+
     local_now = time.localtime()
     formatted = time.strftime("%Y-%m-%d_%H:%M:%S", local_now)
 
-    PATH_REPORTS.mkdir(parents=True, exist_ok=True)
-    report_path = PATH_REPORTS / f"report_{folder}_{formatted}.csv"
+
+    #PATH_REPORTS.mkdir(parents=True, exist_ok=True)
+    report_path = OUTPUT_PATH["reports"] / f"report_{folder}_{formatted}.csv"
 
     fieldnames = [
         "n_verte_graph",
@@ -49,18 +59,19 @@ def main():
         "tao",
         "execution_time",
         "build_alpha_steps",
+        "build_alpha_communications",
         "build_tao_steps",
-        "copy_all_steps"
+        "build_tao_communications",
+        "copy_all_steps",
+        "copy_all_communications",
     ]
     
     if not report_path.is_file():
         with report_path.open("w", newline="", encoding="utf-8") as csvfile:
             writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
             writer.writeheader()
-
-    PATH_ERROR_REPORTS.mkdir(parents=True, exist_ok=True)
     
-    error_report_path = PATH_ERROR_REPORTS / f"error_report_{folder}_{formatted}.csv"
+    error_report_path = OUTPUT_PATH["errors"] / f"error_report_{folder}_{formatted}.csv"
 
     fieldnames_error = [
         "name",
@@ -72,7 +83,7 @@ def main():
             writer = csv.DictWriter(csvfile, fieldnames=fieldnames_error)
             writer.writeheader()
 
-    status_execute_path = PATH_LOG / f"staus_execute_{folder}_{formatted}.log"
+    status_execute_path = OUTPUT_PATH["logs"] / f"staus_execute_{folder}_{formatted}.log"
     if not status_execute_path.is_file():
         with status_execute_path.open("w", newline="", encoding="utf-8") as logfile:
             logfile.write(f"## Status execute {folder}\n")
