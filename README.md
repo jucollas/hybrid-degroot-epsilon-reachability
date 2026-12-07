@@ -20,13 +20,13 @@ A network is a weighted directed graph $G = (V, E, I)$:
 - every agent $v \in V$ has an opinion $x_v \in [0, 1]$;
 - an edge $u \to v$ with influence $I_{uv} \in (0, 1]$ means **$u$ influences $v$**;
 - for every agent, the total incoming influence is at most one: $\sum_{u} I_{uv} \le 1$;
-- self-edges are not allowed.
+- self-loops are not allowed.
 
 At each time step $t$ only a chosen subset of edges $E_t \subseteq E$ communicates (the
 "hybrid" part). The opinions are updated as
 
 $$
-x_v(t+1) = \Big(1 - \sum_{(u,v) \in E_t} I_{uv}\Big)\, x_v(t) + \sum_{(u,v) \in E_t} I_{uv}\, x_u(t).
+x_v(t+1) = \Big(1 - \sum_{(u,v) \in E_t} I_{uv}\Big)x_v(t) + \sum_{(u,v) \in E_t} I_{uv}x_u(t).
 $$
 
 A **communication schedule** is the sequence $E_0, E_1, \dots, E_{T-1}$. The network reaches
