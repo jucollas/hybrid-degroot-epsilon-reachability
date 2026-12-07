@@ -4,4 +4,7 @@ lib/
 .*/
 *.out
 venv/
-venv/
+data/
+reports/
+write/
+target/
