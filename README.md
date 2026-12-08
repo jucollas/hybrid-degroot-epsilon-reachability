@@ -74,7 +74,7 @@ When the schedule is complete, the engine checks that ε-consensus was reached a
 │   ├── run_test.py          # older runner (flat folder, replications)
 │   └── run_test_debug.py    # debugging variant
 ├── tools/graph_generation/  # C++ random graph generators
-├── data_analytics/          # complexity analysis of the experiment results
+├── data_analytics/          # raw results and complexity analysis of the experiment
 ├── run_experiment.sh        # generate graphs + run the experiment
 ├── main.py                  # GUI entry point
 ├── Cargo.toml, pyproject.toml, requirements.txt
@@ -198,27 +198,36 @@ runs, about 1.1 s each on average).
 
 ## Analysis
 
+The raw results of the run presented in the thesis (`set_mega_test_01`) and their analysis
+are in `data_analytics/` (see [its README](data_analytics/README.md) for every file and
+command):
+
 ```bash
-python data_analytics/analisis_complejidad.py [path/to/report.csv]
+python3 data_analytics/complexity_analysis.py "data_analytics/report_set_mega_test_01_2026-12-07_00:37:32.csv"
 ```
 
-The script defaults to the `report_*.csv` in `data_analytics/`. It writes tables, figures and
-a Markdown report to `data_analytics/resultados/`. Analysis decisions and conclusions are
-documented in `data_analytics/DECISIONES_Y_CONCLUSIONES.md` (in Spanish).
+The script writes tables, figures and a Markdown report to
+`data_analytics/results_set_mega_test_01/`. `data_analytics/thesis_numbers.py` computes every
+number that the thesis cites, and `data_analytics/generation_phase/` re-runs the set-up and
+generation phases with counters to explain the regimes below. The analysis decisions and
+conclusions are documented in `data_analytics/DECISIONS_AND_CONCLUSIONS.md`. The code and
+data used in the thesis are tagged `thesis-set-mega-test-01`.
 
-![Total communications vs n](data_analytics/resultados/fig_dispersion_total_comm.png)
+![Total communications vs n](data_analytics/results_set_mega_test_01/fig_dispersion_total_comm.png)
 
 Main findings on the committed run (10 000 graphs, $n = 10 \dots 1000$):
 
-- **Communications grow linearly with $n$.** The log-log exponent is 1.009 (95% CI
-  [1.004, 1.011]). $n \log n$ and $n^2$ models are rejected by AIC.
-- **Execution time grows almost linearly.** The exponent is 0.91 (95% CI [0.90, 0.92]),
-  pulled below 1 by a fixed cost of about 0.04 s. The best fit is $a + b\,n^{0.97}$.
+- **Communications grow almost linearly with $n$.** The log-log exponent is 1.009 (95% CI
+  [1.006, 1.011]). The best model by AIC is $a + b\,n$, with $a + b\,n^{1.003}$ almost as
+  good; $n \log n$ and $n^2$ models are rejected by AIC.
+- **Execution time grows almost linearly.** The exponent is 0.937 (95% CI [0.930, 0.940]),
+  pulled below 1 by a fixed cost of about 0.02 s. The best fit is $a + b\,n^{0.98}$.
 - **`copy_all` dominates.** It accounts for 99.3% (median) of all communications. Time is
-  proportional to communications ($R^2 = 0.994$).
+  proportional to communications ($R^2 = 0.995$).
 - **There are three execution regimes.** Normal runs make up 52%. A long `build_tao` phase
-  appears in 37% of runs and adds about 100× the usual `build_tao` cost, independent of $n$.
-  Runs with no `build_tao` phase make up 11%.
+  appears in 37% of runs and costs about 150× the usual `build_tao` phase; this extra cost
+  depends only very weakly on $n$ (Spearman $\rho = 0.04$). Runs with no `build_tao` phase
+  make up 11%.
 - **Caveat: $n$ and $m$ cannot be separated.** In this graph set $m = 4n - 9$ exactly, so
   every "O(n)" result is equally "O(m)". Telling them apart needs experiments that vary
   density at fixed $n$.
